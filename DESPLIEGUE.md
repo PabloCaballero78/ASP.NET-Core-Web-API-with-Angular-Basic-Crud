@@ -19,11 +19,27 @@ docker compose down        # detener
 Las migraciones de Entity Framework se aplican automáticamente al iniciar el backend (reintenta mientras SQL Server arranca).
 SQL Server necesita al menos 2 GB de RAM asignados a Docker.
 
+## Imágenes publicadas (docker pull)
+
+El pipeline publica las imágenes en GitHub Container Registry. Se pueden descargar desde cualquier PC con internet:
+
+```bash
+docker pull ghcr.io/pablocaballero78/aspnet-angular-crud-backend:latest
+docker pull ghcr.io/pablocaballero78/aspnet-angular-crud-frontend:latest
+```
+
+Para levantar todo usando las imágenes publicadas (sin compilar nada):
+
+```bash
+docker compose pull
+docker compose up -d --no-build
+```
+
 ## Pipeline (GitHub Actions + runner local)
 
 El workflow `.github/workflows/deploy.yml` se ejecuta **en cada push (commit) a cualquier rama** y también manualmente
-(*Actions → Run workflow*). Corre en un runner **self-hosted** instalado en tu máquina, que construye las imágenes y
-ejecuta `docker compose up -d --build` localmente.
+(*Actions → Run workflow*). Corre en un runner **self-hosted** instalado en tu máquina, que construye las imágenes, las publica en
+ghcr.io (`docker push`), las descarga (`docker pull`) y levanta los servicios localmente.
 
 ### Registrar el runner local (una vez por repositorio)
 

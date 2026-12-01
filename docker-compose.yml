@@ -12,8 +12,11 @@ services:
       - mssqldata:/var/opt/mssql
 
   backend:
-    build: ./webapi
-    image: aspnet-crud-webapi:latest
+    build:
+      context: ./webapi
+      labels:
+        org.opencontainers.image.source: https://github.com/PabloCaballero78/ASP.NET-Core-Web-API-with-Angular-Basic-Crud
+    image: ghcr.io/pablocaballero78/aspnet-angular-crud-backend:latest
     restart: unless-stopped
     depends_on:
       - db
@@ -25,8 +28,11 @@ services:
       - "5000:5000"
 
   frontend:
-    build: ./angular
-    image: aspnet-crud-angular:latest
+    build:
+      context: ./angular
+      labels:
+        org.opencontainers.image.source: https://github.com/PabloCaballero78/ASP.NET-Core-Web-API-with-Angular-Basic-Crud
+    image: ghcr.io/pablocaballero78/aspnet-angular-crud-frontend:latest
     restart: unless-stopped
     depends_on:
       - backend

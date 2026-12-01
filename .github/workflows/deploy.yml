@@ -8,6 +8,10 @@ concurrency:
   group: deploy-${{ github.repository }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   deploy:
     # Se ejecuta en un runner self-hosted instalado en la máquina local
@@ -16,11 +20,24 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
+      - name: Iniciar sesión en GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
       - name: Construir imágenes
         run: docker compose build
 
+      - name: Publicar imágenes (docker push)
+        run: docker compose push backend frontend
+
+      - name: Descargar imágenes (docker pull)
+        run: docker compose pull
+
       - name: Desplegar servicios
-        run: docker compose up -d --remove-orphans
+        run: docker compose up -d --no-build --remove-orphans
 
       - name: Estado de los contenedores
         run: docker compose ps
+
+      - name: Cerrar sesión del registro
+        if: always()
+        run: docker logout ghcr.io
