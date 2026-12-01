@@ -1,0 +1,37 @@
+name: aspnet-angular-crud
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_strong_Passw0rd"
+      MSSQL_PID: "Developer"
+    volumes:
+      - mssqldata:/var/opt/mssql
+
+  backend:
+    build: ./webapi
+    image: aspnet-crud-webapi:latest
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=testdb;User ID=sa;Password=Your_strong_Passw0rd;MultipleActiveResultSets=False;TrustServerCertificate=True;"
+      CorsOrigins: "http://localhost:4200"
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./angular
+    image: aspnet-crud-angular:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  mssqldata:

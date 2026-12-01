@@ -1,0 +1,26 @@
+name: CI/CD - Despliegue local con Docker
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Se ejecuta en un runner self-hosted instalado en la máquina local
+    runs-on: self-hosted
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Construir imágenes
+        run: docker compose build
+
+      - name: Desplegar servicios
+        run: docker compose up -d --remove-orphans
+
+      - name: Estado de los contenedores
+        run: docker compose ps
