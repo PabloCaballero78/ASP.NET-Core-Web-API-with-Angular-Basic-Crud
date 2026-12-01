@@ -2,7 +2,7 @@
 FROM node:14-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci || npm install
 COPY . .
 RUN npx ng build --prod
 
