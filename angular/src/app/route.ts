@@ -5,6 +5,7 @@ import { ListOfCustomerComponent } from './components/customer/list-of-customer/
 import { EditCustomerComponent } from './components/customer/edit-customer/edit-customer.component'
 
 export const appRoutes: Routes = [
+    { path: '', redirectTo: 'customers/list', pathMatch: 'full' },
     {
         path: 'customers',
         children: [
